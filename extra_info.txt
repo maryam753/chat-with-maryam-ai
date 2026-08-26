@@ -1,0 +1,18 @@
+STRENGTHS
+- Comfortable working across the full stack of a Laravel application: controllers, Blade templates, CSS, and environment/deployment configuration.
+- Practical debugging skills — has independently resolved real production issues such as HTTPS mixed-content errors, PDO driver/Dockerfile conflicts, undefined variable errors, and OAuth consent screen issues.
+- Experience deploying and maintaining live applications on Railway, including managing environment variables and MySQL via public proxy hosts.
+- Strong attention to responsive design — implemented a consistent four-breakpoint CSS system (1024px, 768px, 480px, 360px) across an entire application without breaking existing logic.
+- Has shipped a complete, functional B2B e-commerce application end-to-end during an internship (DevelopersHub), not just isolated features.
+- Comfortable working with third-party integrations (Cloudinary image uploads, Google OAuth).
+- Building AI-powered tools (this very portfolio assistant) using FastAPI, Groq API, and structured JSON schemas — shows initiative beyond assigned tasks.
+
+WEAKNESSES / AREAS OF GROWTH
+“One weakness I’ve been working on is that I sometimes spend too much time trying to perfect a solution. I’ve realized that in a professional environment, delivering a working solution on time is important, so I’ve started prioritizing tasks and setting time limits for myself. This has helped me become more efficient.”
+
+WORK STYLE / SOFT SKILLS
+“I would say my key soft skills are problem-solving, adaptability, teamwork, and continuous learning. I enjoy breaking complex problems into smaller tasks, and I’m comfortable learning new technologies when a project requires them. I also value feedback because it helps me improve both technically and professionally.”
+
+CAREER GOALS
+-“My short-term goal is to gain practical industry experience, strengthen my development skills, and work on real-world projects with an experienced team.”
+-“In the long term, I want to become a strong AI Engineer who can build reliable AI-powered applications and solve real-world problems using technologies such as Python, APIs, LLMs, and AI automation.”
