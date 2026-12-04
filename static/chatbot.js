@@ -13,7 +13,7 @@
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="22"/></svg>';
   var ICON_SPEAKER =
     '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/><line class="aiw-slash" x1="3" y1="3" x2="21" y2="21"/></svg>';
-    var RESUME_URL = "/maryam_arif_AI_engineer_resume.pdf";
+    var RESUME_URL = "/Maryam_Arif_Resume.pdf";
 
   function isResumeRequest(q) {
     q = q.toLowerCase();
