@@ -13,4 +13,3 @@ wheels/
 .env
 
 # Generated candidate data
-candidate_profile.json

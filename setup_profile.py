@@ -86,7 +86,7 @@ def read_pdf(file_path:Path):
             text += page_text + "\n"
     return text
 
-resume_text=read_pdf(Path("Maryam_Arif_Resume (1).pdf"))
+resume_text=read_pdf(Path("maryam_arif_AI_engineer_resume.pdf"))
 resume=parse_resume(resume_text)
 resume_data=resume.model_dump_json(indent=2)
 with open("candidate_profile.json","w",encoding="utf-8") as f:

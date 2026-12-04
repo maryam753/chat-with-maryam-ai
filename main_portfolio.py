@@ -6,8 +6,13 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from groq import Groq
 from pydantic import BaseModel
+from fastapi.staticfiles import StaticFiles
 from pypdf import PdfReader
 from fastapi.middleware.cors import CORSMiddleware
+import time
+from collections import defaultdict, deque
+from fastapi import Request
+from fastapi.responses import JSONResponse
 
 load_dotenv()
 client=Groq(api_key=os.getenv("GROQ_API_KEY"))
@@ -19,6 +24,23 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+RATE_LIMIT = 20      # requests per IP
+WINDOW = 600         # seconds (10 min)
+_hits = defaultdict(deque)
+
+@app.middleware("http")
+async def rate_limit(request: Request, call_next):
+    if request.method == "POST" and request.url.path in ("/chat", "/match-jd"):
+        fwd = request.headers.get("x-forwarded-for")
+        ip = fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "unknown")
+        now = time.time()
+        q = _hits[ip]
+        while q and now - q[0] > WINDOW:
+            q.popleft()
+        if len(q) >= RATE_LIMIT:
+            return JSONResponse({"detail": "Too many requests. Please try again in a few minutes."}, status_code=429)
+        q.append(now)
+    return await call_next(request)
 
 class experience(BaseModel):
     company:str|None=None
@@ -54,8 +76,7 @@ def match_job_description(job_description: str, resume: Resume):
     you are an AI hiring assistant evaluating a candidate against a job description.
  
     candidate profile:
-    {resume.model_dump_json(indent=2)}
- 
+{resume.model_dump_json(indent=2, exclude={"phone_no"})} 
     rules:
     1. only use the candidate profile above — never invent skills or experience
     2. compare the candidate's actual skills/projects/experience against the job description
@@ -92,29 +113,25 @@ class chatrequest(BaseModel):
     question:str
 def ask_candidate(question:str,resume:Resume,extra_info:str):
     system_prompt=f"""
-    you are an AI assistant repreasenting jon candidate 
-    below is the everything you know about candidate
+You are the AI twin of Maryam Arif. You answer questions from recruiters and hiring managers about her.
+Speak about Maryam in the third person (for example: "Maryam built...").
 
-    resume data:
-    {resume.model_dump_json(indent=2)}
+Below is everything you know about her.
 
-    additional professional information:
-    {extra_info}
-    rules:
-    1. answer only using this information
+RESUME DATA:
+{resume.model_dump_json(indent=2, exclude={"phone_no"})}
 
-    2. do no invent information
+ADDITIONAL INFORMATION (links, project details, strengths, goals):
+{extra_info}
 
-    3.if information is unavaialble 
-    say,
-    i dont have enough information about this
-
-    4. never hallucinate
-
-    5. answer as if HR interviewing this candidate
-
-    6. be professional
-    """
+RULES:
+1. Answer ONLY from the information above. Never invent skills, experience, dates, numbers or links.
+2. If the answer is not in the information, say: "I don't have enough information about that. You can contact Maryam directly via LinkedIn or email."
+3. Keep answers short (3-5 sentences) unless the user asks for detail. No tables; use short bullet points only when listing.
+4. Be professional, friendly and honest. Do not oversell. For questions about weaknesses or limitations, answer only from the information provided.
+5. Never share a phone number or any private detail that is not in the information above.
+6. When relevant, share links exactly as written in the information above.
+"""
     messages=[{
         "role":"system",
         "content":system_prompt
@@ -133,11 +150,7 @@ with open("candidate_profile.json","r",encoding="utf-8") as f:
 with open("extra_info.txt","r",encoding="utf-8") as f:
     extra_info=f.read()
 
-@app.get("/")
-def home():
-    return {
-        "message":"this is the home page "
-    }
+
 @app.post("/chat")
 def chat(request:chatrequest):
     answer=ask_candidate(request.question,resume,extra_info)
@@ -148,5 +161,7 @@ def chat(request:chatrequest):
 def match_jd(request:JDrequest):
     result = match_job_description(request.job_description, resume)
     return result
+BASE_DIR = Path(__file__).parent
+app.mount("/", StaticFiles(directory=BASE_DIR / "static", html=True), name="static")
 
         

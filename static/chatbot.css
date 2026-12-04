@@ -1,0 +1,131 @@
+/* AI Twin chat widget. Uses the portfolio's theme variables (--ac, --card, --bd ...) so it follows light/dark automatically. */
+button.btn{font:inherit;font-weight:700;cursor:pointer}
+
+#aiw-fab,#aiw-panel,#aiw-panel *{box-sizing:border-box;font-family:'Space Grotesk',system-ui,sans-serif}
+
+#aiw-fab{
+  position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:9999;
+  display:flex;align-items:center;gap:10px;height:56px;padding:0 20px 0 16px;border:none;border-radius:999px;
+  background:var(--ac);color:var(--on);font-size:15px;font-weight:700;cursor:pointer;
+  box-shadow:0 12px 32px rgba(var(--acr),.28);transition:transform .3s,box-shadow .3s;
+}
+#aiw-fab:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(var(--acr),.38)}
+#aiw-fab .aiw-dot{width:9px;height:9px;border-radius:50%;background:var(--on);animation:aiwpulse 1.8s infinite}
+@keyframes aiwpulse{0%{box-shadow:0 0 0 0 rgba(var(--acr),.7)}100%{box-shadow:0 0 0 12px rgba(var(--acr),0)}}
+
+#aiw-panel{
+  position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;
+  width:min(400px,calc(100vw - 32px));height:min(600px,calc(100vh - 130px));
+  display:none;flex-direction:column;overflow:hidden;
+  background:var(--card);color:var(--tx);border:1px solid var(--bd2);border-radius:20px;
+  box-shadow:0 30px 80px rgba(0,0,0,.45);font-size:14px;line-height:1.5;
+}
+#aiw-panel.open{display:flex;animation:aiwup .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes aiwup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+.aiw-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bd)}
+.aiw-title{display:flex;align-items:center;gap:12px}
+.aiw-mk{width:36px;height:36px;border-radius:10px;background:var(--ac);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:13px}
+.aiw-title b{display:block;font-size:15px;letter-spacing:-.01em}
+.aiw-title small{display:block;color:var(--mu);font-size:12px;font-family:'JetBrains Mono',monospace}
+#aiw-close{background:none;border:none;color:var(--mu);font-size:24px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px}
+#aiw-close:hover{color:var(--tx);background:var(--card2)}
+
+#aiw-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--card2)}
+.aiw-msg{max-width:90%;padding:10px 13px;border-radius:14px;word-wrap:break-word;overflow-wrap:anywhere}
+.aiw-msg.user{align-self:flex-end;background:var(--ac);color:var(--on);border-bottom-right-radius:4px;font-weight:500}
+.aiw-msg.bot{align-self:flex-start;background:var(--card);border:1px solid var(--bd3);border-bottom-left-radius:4px}
+.aiw-msg.bot p{margin:0 0 8px}.aiw-msg.bot p:last-child{margin:0}
+.aiw-msg.bot ul,.aiw-msg.bot ol{margin:4px 0 8px;padding-left:20px}
+.aiw-msg.bot li{margin:2px 0}
+.aiw-msg.bot a{color:var(--ac);text-decoration:underline}
+.aiw-msg.bot code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--card2);border:1px solid var(--bd3);border-radius:6px;padding:1px 5px}
+.aiw-msg.typing{color:var(--mu);font-family:'JetBrains Mono',monospace;font-size:12px}
+
+#aiw-chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-top:1px solid var(--bd3);background:var(--card2)}
+#aiw-chips button{
+  background:transparent;color:var(--mu);border:1px solid var(--bd2);border-radius:999px;
+  padding:6px 12px;font-size:12px;cursor:pointer;transition:all .3s;font-family:'JetBrains Mono',monospace;
+}
+#aiw-chips button:hover{background:var(--ac);color:var(--on);border-color:var(--ac)}
+
+#aiw-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--bd);background:var(--card)}
+#aiw-input{
+  flex:1;min-width:0;padding:11px 13px;border-radius:12px;outline:none;font-size:14px;
+  border:1px solid var(--bd2);background:var(--card2);color:var(--tx);
+}
+#aiw-input::placeholder{color:var(--mu)}
+#aiw-input:focus{border-color:var(--ac)}
+#aiw-send{padding:0 18px;border:none;border-radius:12px;background:var(--ac);color:var(--on);font-weight:700;cursor:pointer;font-size:14px}
+#aiw-send:disabled{opacity:.5;cursor:not-allowed}
+
+@media (max-width:520px){
+  #aiw-fab span.aiw-label{display:none}
+  #aiw-fab{padding:0 16px}
+  #aiw-panel{right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){#aiw-fab,#aiw-fab .aiw-dot,#aiw-panel.open{animation:none!important;transition:none!important}}
+
+/* ===== Voice (mic + speaker) ===== */
+.aiw-actions{display:flex;align-items:center;gap:4px}
+#aiw-speak,#aiw-mic{
+  display:grid;place-items:center;width:38px;height:38px;flex-shrink:0;border-radius:10px;cursor:pointer;
+  background:transparent;color:var(--mu);border:1px solid transparent;transition:all .25s;
+}
+#aiw-mic{border:1px solid var(--bd2);border-radius:12px;width:42px;height:auto;color:var(--tx);background:var(--card2)}
+#aiw-speak:hover{color:var(--tx);background:var(--card2)}
+#aiw-mic:hover{border-color:var(--ac);color:var(--ac)}
+#aiw-speak[aria-pressed="true"]{color:var(--ac)}
+#aiw-speak[aria-pressed="true"] .aiw-slash{display:none}
+#aiw-mic.rec{background:var(--ac);color:var(--on);border-color:var(--ac);animation:aiwpulse 1.4s infinite}
+#aiw-mic svg,#aiw-speak svg{display:block}
+/* ===== Resume download button ===== */
+.aiw-msg.bot a.aiw-dl{
+  display:inline-flex;align-items:center;margin-top:10px;padding:9px 14px;border-radius:10px;
+  background:var(--ac);color:var(--on);font-weight:700;text-decoration:none;transition:transform .25s;
+}
+.aiw-msg.bot a.aiw-dl:hover{transform:translateY(-2px)}
+/* ===== Hero "Ask my AI" card ===== */
+.askcard{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.3);transition:border-color .3s}
+.askcard:hover{border-color:var(--ac)}
+.askcard .bar3{margin-bottom:18px}
+.askcard .live{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--ac)}
+.ld{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);animation:pulse 1.8s infinite}
+.snap{border:1px solid var(--bd3);background:var(--card2);border-radius:14px;padding:4px 16px;margin-bottom:20px}
+.snap-row{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:baseline;padding:11px 0;font-size:14px}
+.snap-row+.snap-row{border-top:1px solid var(--bd3)}
+.snap-row span{font-size:11px;letter-spacing:.1em}
+.ask-label{font-size:11px;letter-spacing:.12em;margin-bottom:10px}
+.ask-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.ask-q{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;
+  background:transparent;color:var(--tx);border:1px solid var(--bd);border-radius:12px;
+  padding:11px 16px;font:inherit;font-size:14px;cursor:pointer;transition:all .3s;
+}
+.ask-q i{font-style:normal;color:var(--ac);transition:transform .3s}
+.ask-q:hover{border-color:var(--ac);background:rgba(var(--acr),.09);transform:translateX(6px)}
+.ask-q:hover i{transform:translateX(4px)}
+.ask-input{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;
+  padding:10px 10px 10px 16px;border-radius:12px;border:1.5px solid var(--bd2);background:var(--card2);
+  color:var(--mu);font:inherit;font-size:14px;cursor:text;transition:border-color .3s;
+}
+.ask-input:hover{border-color:var(--ac)}
+.ask-input b{background:var(--ac);color:var(--on);border-radius:8px;padding:7px 14px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.ld{animation:none!important}}
+/* ===== Hero animated demo chat ===== */
+.demo-cap{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;margin-bottom:10px}
+.demo{height:236px;background:var(--card2);border:1px solid var(--bd3);border-radius:14px;padding:14px;margin-bottom:18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.d-row{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;max-width:92%}
+.d-row.on{opacity:1;transform:none}
+.d-who{display:block;font-size:10px;letter-spacing:.12em;color:var(--mu);margin-bottom:5px}
+.d-row p{margin:0;padding:9px 12px;border-radius:12px;font-size:13.5px;line-height:1.5}
+.d-user{align-self:flex-end}
+.d-user .d-who{text-align:right}
+.d-user p{background:var(--ac);color:var(--on);font-weight:500;border-bottom-right-radius:4px}
+.d-bot{align-self:flex-start}
+.d-bot p{background:var(--card);border:1px solid var(--bd3);border-bottom-left-radius:4px;min-height:40px}
+.d-bot p.think{color:var(--mu);font-family:'JetBrains Mono',monospace;font-size:12px}
+.d-row p.typing::after{content:"";display:inline-block;width:2px;height:14px;margin-left:2px;vertical-align:-2px;background:currentColor;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.d-row p.typing::after{animation:none!important}}

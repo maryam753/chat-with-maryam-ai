@@ -1,18 +1,116 @@
-STRENGTHS
-- Comfortable working across the full stack of a Laravel application: controllers, Blade templates, CSS, and environment/deployment configuration.
-- Practical debugging skills — has independently resolved real production issues such as HTTPS mixed-content errors, PDO driver/Dockerfile conflicts, undefined variable errors, and OAuth consent screen issues.
-- Experience deploying and maintaining live applications on Railway, including managing environment variables and MySQL via public proxy hosts.
-- Strong attention to responsive design — implemented a consistent four-breakpoint CSS system (1024px, 768px, 480px, 360px) across an entire application without breaking existing logic.
-- Has shipped a complete, functional B2B e-commerce application end-to-end during an internship (DevelopersHub), not just isolated features.
-- Comfortable working with third-party integrations (Cloudinary image uploads, Google OAuth).
-- Building AI-powered tools (this very portfolio assistant) using FastAPI, Groq API, and structured JSON schemas — shows initiative beyond assigned tasks.
+LINKS
+GitHub profile: https://github.com/maryam753
+Cortex repository: https://github.com/maryam753/Cortex_agenticRAG
+MindMate (mental health chatbot) repository: https://github.com/maryam753/mentalhealthchatbot
+Source code of this AI twin chatbot: https://github.com/maryam753/chat-with-maryam-ai
 
-WEAKNESSES / AREAS OF GROWTH
-“One weakness I’ve been working on is that I sometimes spend too much time trying to perfect a solution. I’ve realized that in a professional environment, delivering a working solution on time is important, so I’ve started prioritizing tasks and setting time limits for myself. This has helped me become more efficient.”
+NOTE ON THIS DOCUMENT
+The resume covers Maryam's experience, skills and education. This document adds deeper detail about her projects. Use both when answering.
 
-WORK STYLE / SOFT SKILLS
-“I would say my key soft skills are problem-solving, adaptability, teamwork, and continuous learning. I enjoy breaking complex problems into smaller tasks, and I’m comfortable learning new technologies when a project requires them. I also value feedback because it helps me improve both technically and professionally.”
 
-CAREER GOALS
--“My short-term goal is to gain practical industry experience, strengthen my development skills, and work on real-world projects with an experienced team.”
--“In the long term, I want to become a strong AI Engineer who can build reliable AI-powered applications and solve real-world problems using technologies such as Python, APIs, LLMs, and AI automation.”
+PROJECT DETAIL: CORTEX (Agentic RAG Document Assistant)
+
+What it is
+Cortex is a full-stack, multi-user, agentic Retrieval-Augmented Generation (RAG) system. Users sign in with email, Google or GitHub, build their own knowledge base from PDF/TXT files, pasted text or a website link, and ask questions by text or voice. Answers are generated strictly from the added content, with inline citations.
+
+Tech stack
+- Backend: Python, FastAPI, Uvicorn
+- Agent orchestration: LangChain, LangGraph
+- Vector store: ChromaDB, persisted to disk, one isolated collection per user
+- LLM provider: Groq, with multi-key failover
+- Embeddings: HuggingFace sentence-transformers
+- Database: PostgreSQL on Supabase (chat sessions, messages, user accounts)
+- Auth: JWT, bcrypt, Google OAuth, GitHub OAuth, password reset flow
+- Speech: Groq Whisper (speech-to-text), gTTS (text-to-speech)
+- Observability: LangSmith tracing
+- Frontend: React + Vite
+- Deployment: Docker, Railway
+
+Models used
+- Main agent LLM (routing, grading, answering): openai/gpt-oss-120b via Groq
+- RAGAS judge LLM: openai/gpt-oss-20b via Groq
+- Reranker: cross-encoder/ms-marco-MiniLM-L-6-v2
+- Embeddings: sentence-transformers/all-MiniLM-L6-v2
+- Speech-to-text: whisper-large-v3-turbo via Groq
+- Text-to-speech: gTTS
+
+How a question flows through the system (LangGraph pipeline)
+1. Input guardrails: injection check, length limit, PII redaction.
+2. Route: classifies the question as small talk, a document question, or a question about a previous chat session.
+3. Select files: when several sources are indexed, decides which are relevant.
+4. Decide context: chooses between answering from a summary or searching full chunks.
+5. Condense: rewrites follow-up questions such as "what about the second one?" into standalone queries using chat history.
+6. Retrieve: hybrid search combining vector similarity (semantic) and BM25 (keyword).
+7. Rerank: the cross-encoder re-scores a wider pool of candidates and only the top chunks go to the LLM.
+8. Grade: checks relevance; if the context is weak, it retries with a reworded query, up to 2 attempts.
+9. Answer: a cited response, with citations mapped back to the file, page or URL.
+10. Output guardrails: citation and grounding checks.
+Every node and LLM call is traced to LangSmith.
+
+Features beyond the resume
+- Multi-source ingestion: file upload (PDF/TXT), pasted text, and website link. A website link is fetched, cleaned, chunked and indexed like any other document, so users can ask questions about that site.
+- Multi-session recall: a dedicated route lets users ask about earlier conversations in other chat sessions (for example "what did I ask you yesterday?"), answered from a summarized cross-session history.
+- Admin panel: role-based dashboard to view and manage users and monitor usage (chats, uploads, indexed sources).
+- Forgot/reset-password flow and social login with Google and GitHub.
+- Persistence: chat sessions, messages and user accounts live in PostgreSQL on Supabase, so data survives restarts and redeploys. Indexes and uploaded files are restored per user after a server restart.
+- Voice chat: speech-to-text is locked to English to avoid auto-detect misfires; the transcribed question runs through the same agentic pipeline as typed text; the answer is cleaned of markdown and citation markers, converted to speech and streamed back as audio.
+- Frontend: dark animated UI with a network-graph background, an illustrated robot assistant that reflects agent state, a sidebar with source stats and chat history, token-by-token streaming, and a glassmorphic login screen.
+
+Guardrails in detail
+- Input: blocks common prompt-injection phrasings (such as "ignore previous instructions" or "reveal your system prompt"), enforces a maximum input length, and redacts card/ID-like number patterns before they reach the LLM.
+- Output: normalizes malformed citation brackets, strips citations pointing to chunks that do not exist, and flags any email, link or number in the answer that is not actually present in the retrieved context.
+- Verified with a red-team script of adversarial prompts alongside normal questions to confirm there are no false blocks.
+
+Evaluation (RAGAS)
+The evaluation pipeline is self-contained: an LLM reads random chunks from the indexed content and generates a question plus a ground-truth answer; the real agent pipeline answers each question; a separate judge LLM scores faithfulness, answer relevancy, context precision and context recall. The question-generating model is kept separate from the answering model to reduce circularity. This avoids needing a hand-maintained test set.
+
+Security and isolation
+Every chat session, message and knowledge base is scoped to the logged-in user, enforced at the database query level and not only in application logic. Each user's sources live in their own ChromaDB collection and on-disk folder, so adding a source never affects another user's data. A new signup always starts with an empty upload screen.
+
+Resilience
+LLM calls fail over across multiple Groq API keys using LangChain's with_fallbacks, so one exhausted rate limit does not take the whole pipeline down.
+
+Deployment
+The app is containerized with Docker (docker build, then docker run with an env file). Environment variables are set in the hosting service, and backend CORS allows the deployed frontend origin.
+
+
+PROJECT DETAIL: MINDMATE (Mental Health Chatbot, Final Year Project)
+
+What it is
+A Laravel-based, AI-powered mental health chatbot that gives users a safe, supportive place to express emotions, receive supportive responses and emotional guidance, and interact through text or voice. The goal of the project is to promote mental health awareness and provide a simple digital support system using AI.
+
+Tech stack
+Laravel (PHP), Blade templates, MySQL, GitHub OAuth (Laravel Socialite), Google OAuth, Gemini AI API, Web Speech API for voice, HTML, CSS and JavaScript.
+
+Features beyond the resume
+- User registration and login, plus social login with GitHub (Laravel Socialite) and Google (OAuth).
+- Real-time chat with AI-powered, mental-health-supportive responses.
+- Voice input (speech-to-text) and voice output (text-to-speech) using the Web Speech API.
+- Clean, responsive interface.
+
+Local setup
+Clone the repository, run composer install, copy .env.example to .env, run php artisan key:generate, php artisan migrate and php artisan serve.
+ARTICLE PUBLISHED BY MARYAM
+Title: Beyond Basic RAG: Building Cortex, an Agentic Document Assistant
+Platform: Medium
+Link: https://medium.com/@maryam.arif_61418/beyond-basic-rag-building-cortex-an-agentic-document-assistant-802b1297c75b
+Summary: Most RAG tutorials stop at "upload a PDF and ask a question." In this article Maryam shares the story of building Cortex: why a basic retrieve-and-answer pipeline was not enough, and how she turned it into an agentic system that routes questions, reranks results, and retries when retrieval is weak. She also covers how she added guardrails, per-user data isolation, RAGAS evaluation and LangSmith tracing, and what she learned about making AI systems reliable, secure and measurable.
+
+ADDITIONAL PROJECT LINKS
+AI Resume Analyzer repository: https://github.com/maryam753/resume-analyzer
+AI Resume Analyzer: upload a CV to get an ATS score, skill gap analysis and AI-generated improvement suggestions (Flask and Gemini API).
+
+CORTEX EVALUATION RESULTS (RAGAS, initial test set)
+Faithfulness: 1.00
+Answer relevancy: 0.99
+Context precision: 1.00
+Context recall: 1.00
+
+WHAT MARYAM FOCUSES ON
+Maryam describes her work as building AI systems you can trust. She focuses on three things:
+1. Evaluation: automated RAGAS evaluation with LLM-generated test questions and a separate judge model, so quality is a number, not a feeling.
+2. Security: prompt-injection blocking, sensitive-data redaction, citation checks, and per-user data isolation enforced at the database level.
+3. Reliability: LangSmith tracing on every step, self-correcting retrieval, and API key failover so one rate limit never stops the system.
+
+AVAILABILITY
+Maryam is open to AI/ML engineering roles and projects.
