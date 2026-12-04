@@ -59,10 +59,12 @@ starlette==1.6.0
     # via fastapi
 typing-extensions==4.16.0
     # via
+    #   anyio
     #   fastapi
     #   groq
     #   pydantic
     #   pydantic-core
+    #   starlette
     #   typing-inspection
 typing-inspection==0.4.4
     # via
