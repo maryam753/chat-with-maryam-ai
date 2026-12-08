@@ -7,6 +7,7 @@
     "LLMs",
     "Agentic RAG",
     "RAG Pipelines",
+    "Text-to-SQL",
     "Prompt Engineering",
     "LangChain",
     "LangGraph",
@@ -14,6 +15,8 @@
     "Reranking",
     "RAGAS Evaluation",
     "LLM Guardrails",
+    "SQL Safety Validation",
+    "SQLGlot",
     "LangSmith Observability",
     "Machine Learning",
     "NumPy",
@@ -21,6 +24,7 @@
     "Scikit-learn",
     "Python",
     "PHP",
+    "SQL",
     "FastAPI",
     "Flask",
     "Laravel",
@@ -29,17 +33,18 @@
     "JWT Authentication",
     "Streaming APIs",
     "ChromaDB",
+    "DuckDB",
     "PostgreSQL",
     "MySQL",
     "CRUD Operations",
     "Groq API",
     "Gemini AI API",
-    "Whisper (Speech-to-Text)",
+    "Whisper",
     "gTTS",
     "Google OAuth",
     "GitHub OAuth",
     "Botman Chatbot Framework",
-    "Railway (Deployment)",
+    "Railway",
     "Git",
     "GitHub",
     "VS Code",
@@ -57,25 +62,11 @@
       "company": "Invozone",
       "role": "AI/ML Technical Trainee",
       "skill_used": [
-        "Python",
         "Machine Learning",
-        "FastAPI",
-        "Flask",
-        "LangChain",
-        "LangGraph",
-        "ChromaDB",
-        "PostgreSQL",
-        "Groq API",
-        "Gemini AI API",
-        "JWT Authentication",
-        "LLM Guardrails",
-        "LangSmith Observability",
-        "RAGAS Evaluation",
-        "Hybrid Search",
-        "Reranking",
-        "Prompt Engineering"
+        "Deep Learning",
+        "Python"
       ],
-      "description": "Undergoing hands‑on training in machine learning and deep learning fundamentals, tools, and workflows. Applying Python‑based ML/DL concepts alongside existing backend and AI‑integration experience.",
+      "description": "Undergoing hands-on training in machine learning and deep learning fundamentals, tools, and workflows. Applying Python-based ML/DL concepts alongside existing backend and AI-integration experience.",
       "duration": "2026 – Present"
     },
     {
@@ -86,23 +77,23 @@
         "PHP",
         "MySQL",
         "MVC Architecture",
-        "RESTful API Development",
+        "RESTful APIs",
+        "CRUD Operations",
         "Bootstrap",
         "Laravel Blade",
-        "Git",
-        "GitHub",
-        "CRUD Operations"
+        "Git"
       ],
-      "description": "Built and maintained backend web apps using Laravel, PHP, and MySQL following MVC architecture. Designed RESTful APIs for a Bookstore Management System and a full‑stack E‑Commerce platform, handling complete CRUD operations. Developed responsive frontends with Bootstrap 5 and Laravel Blade. Optimized MySQL schemas and queries, ensuring data integrity across production projects. Collaborated via Git for version control and code quality.",
+      "description": "Built and maintained backend web apps using Laravel, PHP, and MySQL following MVC architecture. Designed RESTful APIs for a Bookstore Management System and a full-stack E-Commerce platform, handling complete CRUD operations. Developed responsive frontends with Bootstrap 5 and Laravel Blade. Optimized MySQL schemas and queries, ensuring data integrity across production projects. Collaborated via Git for version control and code quality.",
       "duration": "05/2026 – 06/2026"
     }
   ],
   "education": [
-    "Bachelor of Information Technology — Government College University, Faisalabad, Pakistan (2022 – 2026)",
-    "Intermediate of Computer Science — Superior Group of Colleges, Mian Channu, Pakistan (2020 – 2022)"
+    "Bachelor of Information Technology — Government College University, Faisalabad, Pakistan | 2022 – 2026",
+    "Intermediate of Computer Science — Superior Group of Colleges, Mian Channu, Pakistan | 2020 – 2022"
   ],
   "projects": [
-    "Cortex – Production‑Minded Agentic RAG Assistant",
+    "FinSight AI 2.0 – Agentic Financial Investigation Assistant",
+    "Cortex – Production-Minded Agentic RAG Assistant",
     "MindMate – AI Mental Health Chatbot (Final Year Project)"
   ],
   "certification": []
