@@ -114,3 +114,14 @@ Maryam describes her work as building AI systems you can trust. She focuses on t
 
 AVAILABILITY
 Maryam is open to AI/ML engineering roles and projects.
+PROJECT DETAIL: FINSIGHT AI 2.0 (Agentic Financial Investigation Assistant)
+Repository: https://github.com/maryam753/Finsight_ai
+Stack: Python, LangGraph, LangChain, RAG, Text-to-SQL, DuckDB, SQLGlot, ChromaDB, BM25, FastAPI, React, Vite, Groq.
+What it is: An agentic AI financial assistant that combines structured SEC XBRL data with unstructured 10-K filings to answer financial questions.
+How it works:
+- A LangGraph workflow routes each query to one of four routes: SQL, RAG, Hybrid, or Clarify.
+- Text-to-SQL queries are validated with SQLGlot and executed read-only on DuckDB.
+- Document questions use hybrid retrieval with ChromaDB (vector search) and BM25 (keyword search).
+- Python-based financial calculations, evidence citations, SQL safety checks and tool execution tracing make the answers transparent and evidence-supported.
+- REST APIs are built with FastAPI, and the interactive frontend with React and Vite.
+Evaluation: a frozen 60-question benchmark gave 95% routing accuracy and 78% Recall@5 with hybrid retrieval. The system was also tested with 70 SQL security attack tests.

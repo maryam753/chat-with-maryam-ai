@@ -351,7 +351,9 @@
     { q: "Where does she work now?",
       a: "Maryam is an AI/ML Technical Trainee at Invozone, learning machine learning and deep learning alongside her backend and AI-integration experience." },
     { q: "Is she open to opportunities?",
-      a: "Yes, she is open to AI/ML engineering roles and projects. You can reach her through LinkedIn or email." }
+      a: "Yes, she is open to AI/ML engineering roles and projects. You can reach her through LinkedIn or email." },
+    { q: "Tell me about FinSight AI.",
+      a: "FinSight AI 2.0 is her agentic financial assistant. It routes questions to SQL, RAG, Hybrid or Clarify, runs validated read-only SQL on DuckDB, and reached 95% routing accuracy on a 60-question benchmark." }
   ];
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
